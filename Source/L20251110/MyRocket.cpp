@@ -52,8 +52,8 @@ void AMyRocket::BeginPlay()
 
 	//Delegate UE
 	OnActorBeginOverlap.AddDynamic(this, &AMyRocket::ProcessActorBeginOverlap);
-	OnActorBeginOverlap.AddDynamic(this, &AMyRocket::ProcessActorBeginOverlap);
-	OnActorBeginOverlap.Remove(this, TEXT("ProcessActorBeginOverlap"));
+	//OnActorBeginOverlap.AddDynamic(this, &AMyRocket::ProcessActorBeginOverlap);
+	//OnActorBeginOverlap.Remove(this, TEXT("ProcessActorBeginOverlap"));
 }
 
 // Called every frame

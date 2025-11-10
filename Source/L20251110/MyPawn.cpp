@@ -10,11 +10,14 @@
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "MyRocket.h"
+#include "EnhancedInputComponent.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
 
 // Sets default values
 AMyPawn::AMyPawn()
 {
- 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
 	Box = CreateDefaultSubobject<UBoxComponent>(TEXT("Box"));
@@ -67,6 +70,18 @@ AMyPawn::AMyPawn()
 	Movement = CreateDefaultSubobject<UFloatingPawnMovement>(TEXT("Movement"));
 	Movement->MaxSpeed = 0;
 
+	static ConstructorHelpers::FObjectFinder<UInputAction> IA_FireAsset(TEXT("/Script/EnhancedInput.InputAction'/Game/Blueprints/Input/IA_Fire.IA_Fire'"));
+	if (IA_FireAsset.Succeeded())
+	{
+		IA_Fire = IA_FireAsset.Object;
+	}
+
+	static ConstructorHelpers::FObjectFinder<UInputAction> IA_MovementAsset(TEXT("/Script/EnhancedInput.InputAction'/Game/Blueprints/Input/IA_Movement.IA_Movement'"));
+	if (IA_MovementAsset.Succeeded())
+	{
+		IA_Movement = IA_MovementAsset.Object;
+	}
+
 
 }
 
@@ -74,7 +89,7 @@ AMyPawn::AMyPawn()
 void AMyPawn::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
 }
 
 // Called every frame
@@ -94,14 +109,39 @@ void AMyPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Pressed, this,
-		&AMyPawn::Fire);
+	UEnhancedInputComponent* UIC = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (UIC)
+	{
+		UIC->BindAction(IA_Fire, ETriggerEvent::Completed, this, &AMyPawn::EnhancedFire);
+		UIC->BindAction(IA_Movement, ETriggerEvent::Triggered, this, &AMyPawn::ProcessMovement);
+	}
 
-	//PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Released, this,
-	//	AMyPawn::Fire);
+	//PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Pressed, this,
+	//	&AMyPawn::Fire);
 
-	PlayerInputComponent->BindAxis(TEXT("Pitch"), this, &AMyPawn::Pitch);
-	PlayerInputComponent->BindAxis(TEXT("Roll"), this, &AMyPawn::Roll);
+	////PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Released, this,
+	////	AMyPawn::Fire);
+
+	//PlayerInputComponent->BindAxis(TEXT("Pitch"), this, &AMyPawn::Pitch);
+	//PlayerInputComponent->BindAxis(TEXT("Roll"), this, &AMyPawn::Roll);
+}
+
+void AMyPawn::EnhancedFire(const FInputActionValue& Value)
+{
+	Fire();
+}
+
+void AMyPawn::ProcessMovement(const FInputActionValue& Value)
+{
+	FVector2D WantedRotation = Value.Get<FVector2D>();
+	//WantedRotation = WantedRotation * 60.0 * UGameplayStatics::GetWorldDeltaSeconds(GetWorld());
+	//AddActorLocalRotation(FRotator(WantedRotation.X,
+	//	0,
+	//	WantedRotation.Y));
+
+	Pitch(WantedRotation.Y);
+	Roll(WantedRotation.X);
+	UE_LOG(LogTemp, Warning, TEXT("%s"), *WantedRotation.ToString());
 }
 
 void AMyPawn::Fire()
