@@ -8,8 +8,10 @@ public class L20251110Target : TargetRules
 	public L20251110Target(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
-		DefaultBuildSettings = BuildSettingsVersion.V5;
+		DefaultBuildSettings = BuildSettingsVersion.Latest;
+        IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 
-		ExtraModuleNames.AddRange( new string[] { "L20251110" } );
+
+        ExtraModuleNames.AddRange( new string[] { "L20251110" } );
 	}
 }

@@ -9,6 +9,7 @@
 #include "Components/ArrowComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "MyRocket.h"
 
 // Sets default values
 AMyPawn::AMyPawn()
@@ -90,5 +91,42 @@ void AMyPawn::Tick(float DeltaTime)
 void AMyPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Pressed, this,
+		&AMyPawn::Fire);
+
+	//PlayerInputComponent->BindAction(TEXT("Fire"), EInputEvent::IE_Released, this,
+	//	AMyPawn::Fire);
+
+	PlayerInputComponent->BindAxis(TEXT("Pitch"), this, &AMyPawn::Pitch);
+	PlayerInputComponent->BindAxis(TEXT("Roll"), this, &AMyPawn::Roll);
+}
+
+void AMyPawn::Fire()
+{
+	GetWorld()->SpawnActor<AMyRocket>(AMyRocket::StaticClass(),
+		Arrow->K2_GetComponentToWorld());
+}
+
+void AMyPawn::Pitch(float Value)
+{
+	AddActorLocalRotation(
+		FRotator(
+			Value * 60.0 * UGameplayStatics::GetWorldDeltaSeconds(GetWorld()),
+			0,
+			0
+		)
+	);
+}
+
+void AMyPawn::Roll(float Value)
+{
+	AddActorLocalRotation(
+		FRotator(
+			0,
+			0,
+			Value * 60.0 * UGameplayStatics::GetWorldDeltaSeconds(GetWorld())
+		)
+	);
 }
 

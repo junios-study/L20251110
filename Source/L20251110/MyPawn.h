@@ -57,4 +57,10 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
 	TObjectPtr<UFloatingPawnMovement> Movement;
+
+	void Fire();
+
+	void Pitch(float Value);
+
+	void Roll(float Value);
 };
