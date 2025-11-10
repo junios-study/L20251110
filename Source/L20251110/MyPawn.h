@@ -6,6 +6,14 @@
 #include "GameFramework/Pawn.h"
 #include "MyPawn.generated.h"
 
+class UBoxComponent;
+class UStaticMeshComponent;
+class UArrowComponent;
+class UFloatingPawnMovement;
+class UCameraComponent;
+class USpringArmComponent;
+
+
 UCLASS()
 class L20251110_API AMyPawn : public APawn
 {
@@ -26,4 +34,27 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=Component)
+	TObjectPtr<UBoxComponent> Box;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UStaticMeshComponent> Body;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UStaticMeshComponent> Left;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UStaticMeshComponent> Right;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<USpringArmComponent> SpringArm;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UCameraComponent> Camera;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UArrowComponent> Arrow;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	TObjectPtr<UFloatingPawnMovement> Movement;
 };
